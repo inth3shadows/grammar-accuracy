@@ -13,7 +13,7 @@ for each corpus file:  oracle_nodes(bytes)  ─┐
 ```
 
 - `harness.py` knows nothing about Python syntax: fetching, compiling, loading, scoring and the CLI.
-- Each language is a module (`python.py`, `javascript.py`): file extensions, the C symbol, the
+- Each language is a module (`python.py`, `javascript.py`, `ruby.py`): file extensions, the C symbol, the
   category maps, the convention skips, and the two node extractors. `harness.py` uses five of its
   names (`EXTS`, `SYMBOL`, `oracle_name`, `oracle_nodes`, `grammar_nodes`) and picks the module
   with `--lang` from `LANGS`. A new language is a module with the same five, plus a `pins.json` entry.
@@ -40,9 +40,11 @@ Design decisions:
 | `src/grammar_accuracy/python.py` | Python category maps, convention skips, `oracle_nodes`, `grammar_nodes` |
 | `src/grammar_accuracy/javascript.py` | JavaScript mapping; starts and talks to the Node oracle helper |
 | `oracles/javascript/oracle.mjs` | tsc-based JavaScript oracle (typescript pinned in its `package-lock.json`) |
+| `src/grammar_accuracy/ruby.py` | Ruby mapping and tree-sitter-side conventions; starts and talks to the Node oracle helper |
+| `oracles/ruby/oracle.mjs` | Prism-based Ruby oracle (`@ruby/prism` pinned in its `package-lock.json`); an oracle failure is `{"error"}` and stops the run |
 | `src/grammar_accuracy/__main__.py` | `python -m grammar_accuracy` |
 | `pins.json` | Per language: pinned grammar commits (default builds) and corpus commits; a corpus's optional `skip_if` regex excludes files by content |
-| `tests/test_python.py`, `tests/test_javascript.py` | Per-category agreement, convention skips, byte offsets, wrong-tree canary, score arithmetic |
+| `tests/test_python.py`, `tests/test_javascript.py`, `tests/test_ruby.py` | Per-category agreement, convention skips, byte offsets, wrong-tree canary, score arithmetic |
 | `results/` | `--json` output of recorded runs |
 
 ## Configuration

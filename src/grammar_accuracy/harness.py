@@ -17,9 +17,9 @@ from pathlib import Path
 
 import tree_sitter
 
-from . import javascript, python
+from . import javascript, python, ruby
 
-LANGS = {'python': python, 'javascript': javascript}
+LANGS = {'python': python, 'javascript': javascript, 'ruby': ruby}
 
 ROOT = Path(__file__).resolve().parents[2]
 PINS = ROOT / 'pins.json'

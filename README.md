@@ -13,6 +13,7 @@ An error check ("does the file parse?") cannot see a wrong tree that has no ERRO
 |---|---|---|
 | Python | tree-sitter-python | CPython `ast.parse` |
 | JavaScript | tree-sitter-javascript | TypeScript compiler's parser (`ts.createSourceFile`, as .js) |
+| Ruby | tree-sitter-ruby | Prism, Ruby's own parser (`@ruby/prism`, as Ruby 4.0) |
 
 ## Method (Python)
 
@@ -201,10 +202,57 @@ grammar-orchard's fork, measured 2026-11-24 from its GitHub mirror
 |---|---|---|---|---|---|---|---|
 | tree-sitter-javascript-orchard 0.2.0, all four corpora | c1cb253 | 50,324 | 99.969 | 99.990 | 473 | 151 | 226 |
 
+## Ruby
+
+- **Oracle**: [Prism](https://github.com/ruby/prism), the parser Ruby itself uses since 3.4, through
+  its wasm build `@ruby/prism` 2.1.0 (pinned in `oracles/ruby/package-lock.json`), parsing each file
+  as Ruby 4.0. It runs as a long-lived Node helper (`oracles/ruby/oracle.mjs`); no Ruby install is
+  needed. A file is rejected when Prism reports any syntax error.
+- **Files**: `.rb`/`.rake`/`.gemspec`/`.ru` in Ruby's own `lib/` v4.0.10, Rails v8.1.4.1 and
+  Discourse (main at 235be18). Prism accepts all of them: 17,381 files, 2.26 million counted nodes.
+- **Categories**: call, index (`a[b]`), binary (operators, `&&`/`and`/`||`/`or`), unary (`!`, `-`,
+  `not`, `defined?`), ternary, modifier (`x if y`, `unless`, `while`, `until`, `rescue`), range,
+  lambda, block (`{ }` and `do end`), interpolation, parenthesized, yield, assign (every kind of
+  write, including `||=` and multiple assignment).
+- **Conventions** (Prism builds the same source as a different node set; mapped or left out):
+  - Prism models operators as method calls. A call written as an operator (`a + b`, `!a`, `a[b]`)
+    counts as binary, unary or index; written as a method (`a.+(b)`) it is a call.
+  - `a.b = 1`, `a[0] += 1`: one Prism node for the whole write, so the target `a.b` / `a[0]` that
+    tree-sitter builds is not counted; nor are the targets of `a.b, c[0] = ...`.
+  - `-1`, `+1.5`: one signed literal to Ruby's lexer; tree-sitter's `unary` over the number is not
+    counted (`- 1`, with a space, is a unary on both sides).
+  - `-> { }`: Prism's lambda holds its body; tree-sitter's `block` inside a lambda is not counted.
+  - The parentheses of `defined?(x)`, `not(x)` and `return(x)` / `break(x)` / `next(x)` belong
+    to the keyword in one parser and to a parenthesized node in the other; not counted.
+  - A bare `super` and `f(x:)`'s omitted value are not calls; `super(...)`, `super x` and
+    `super do end` are.
+
+### Results (Ruby)
+
+Measured 2026-12-03. Full numbers per category: `results/ruby-2026-12-03.json`.
+
+| Build | Commit | Files | Precision % | Recall % | Wrong | Missed | Error files |
+|---|---|---|---|---|---|---|---|
+| tree-sitter-ruby v0.23.1 | 71bd32f | 17,381 | 99.999 | 99.999 | 14 | 32 | 3 |
+| tree-sitter-ruby master (unreleased) | ad907a6 | 17,381 | 99.999 | 99.999 | 14 | 32 | 3 |
+
+tree-sitter-ruby builds almost every counted node the way Prism does. The release and master agree
+on every file. What remains, each class confirmed by parsing a minimal snippet:
+
+| Input | tree-sitter-ruby reads it as | Nodes |
+|---|---|---|
+| `assert_pattern { r => { foo: 1 } }` (a one-line pattern match in a `{ }` block) | a hash argument: the block is missed | 15 |
+| `return +x`, `f +x` (a command argument starting with unary `+`) | a binary `return + x` | 15 |
+| `def index = raise "x"` (an endless def whose body is a command call, [#242](https://github.com/tree-sitter/tree-sitter-ruby/issues/242)) | ERROR; in two of the three files from byte 0 to the end | 6, 3 error files |
+| `+ 1.second` (unary `+` with a space before a numeric receiver) | `(+ 1).second` | 8 |
+
+Two more nodes (a `##{x}` interpolation in a heredoc, `(x)` after `end.m`) differ only in their
+file's context and were not reduced to a snippet.
+
 ## Prerequisites
 
 - Python 3.14+ and [uv](https://docs.astral.sh/uv/)
-- Node 22+ and npm, for the JavaScript oracle
+- Node 22+ and npm, for the JavaScript and Ruby oracles
 - A C compiler (`cc`) and `git`
 - Network access for the first `fetch` (GitHub)
 
@@ -214,12 +262,14 @@ grammar-orchard's fork, measured 2026-11-24 from its GitHub mirror
 uv sync
 uv run grammar-accuracy fetch                 # pinned grammars + corpora (all languages) into ~/.cache/grammar-accuracy
 (cd oracles/javascript && npm ci)             # the JavaScript oracle
+(cd oracles/ruby && npm ci)                   # the Ruby oracle
 uv run grammar-accuracy run --categories      # about a minute
 uv run grammar-accuracy run \
   --build upstream=~/.cache/grammar-accuracy/grammars/upstream-293fdc02038e \
   --build fork=/path/to/tree-sitter-python    # several builds in one pass; ast parses each file once
 uv run grammar-accuracy run --show 20 --show-category spread   # print mismatched nodes with source
 uv run grammar-accuracy run --lang javascript --categories     # about two minutes
+uv run grammar-accuracy run --lang ruby --categories           # about three minutes
 uv run pytest
 ```
 
@@ -231,6 +281,7 @@ moves the cache.
 - `src/grammar_accuracy/harness.py`: fetching, compiling grammar builds, scoring, CLI
 - `src/grammar_accuracy/python.py`: the Python oracle and category mapping
 - `src/grammar_accuracy/javascript.py` + `oracles/javascript/`: the JavaScript mapping and its Node oracle helper
+- `src/grammar_accuracy/ruby.py` + `oracles/ruby/`: the Ruby mapping and its Node oracle helper (Prism)
 - `pins.json`: pinned grammar and corpus commits
 - `results/`: recorded runs
 - `tests/`: the harness's own tests

@@ -1,0 +1,9 @@
+{
+  "name": "grammar-accuracy-oracle-ruby",
+  "private": true,
+  "type": "module",
+  "description": "Ruby oracle for grammar-accuracy: Prism (Ruby's parser) via its npm wasm build",
+  "dependencies": {
+    "@ruby/prism": "2.1.0"
+  }
+}

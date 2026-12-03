@@ -1,0 +1,178 @@
+{
+  "language": "ruby",
+  "oracle": "prism 2.1.0 (Ruby 4.0)",
+  "files": 17381,
+  "rejected": 0,
+  "skipped": 0,
+  "corpora": {
+    "ruby-lib": "a704b7cd95a42cc0cf5f307137bf3aac0285b915",
+    "rails": "3f290b759c8e2ffe7c257951b1255740751355e4",
+    "discourse": "235be18801d415ebf38e50cb13cbdc71eef2bd60"
+  },
+  "builds": {
+    "upstream": {
+      "grammar_nodes": 2256749,
+      "oracle_nodes": 2256767,
+      "matched": 2256735,
+      "wrong": 14,
+      "missed": 32,
+      "precision": 0.999993796385863,
+      "recall": 0.9999858204236415,
+      "error_files": 3,
+      "categories": {
+        "assign": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 215345
+        },
+        "binary": {
+          "wrong": 7,
+          "missed": 0,
+          "oracle": 73886
+        },
+        "block": {
+          "wrong": 0,
+          "missed": 15,
+          "oracle": 218123
+        },
+        "call": {
+          "wrong": 4,
+          "missed": 8,
+          "oracle": 1531720
+        },
+        "index": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 99829
+        },
+        "interpolation": {
+          "wrong": 0,
+          "missed": 1,
+          "oracle": 53418
+        },
+        "lambda": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 2691
+        },
+        "modifier": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 29990
+        },
+        "parenthesized": {
+          "wrong": 1,
+          "missed": 0,
+          "oracle": 11181
+        },
+        "range": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 2173
+        },
+        "ternary": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 5313
+        },
+        "unary": {
+          "wrong": 2,
+          "missed": 8,
+          "oracle": 11485
+        },
+        "yield": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 1613
+        }
+      },
+      "error_file_list": [
+        "discourse:lib/json_api_kit/version_change/declaration.rb",
+        "discourse:spec/integration/json_api_kit/endpoint_spec.rb",
+        "discourse:spec/lib/json_api_kit/glossary_spec.rb"
+      ]
+    },
+    "master": {
+      "grammar_nodes": 2256749,
+      "oracle_nodes": 2256767,
+      "matched": 2256735,
+      "wrong": 14,
+      "missed": 32,
+      "precision": 0.999993796385863,
+      "recall": 0.9999858204236415,
+      "error_files": 3,
+      "categories": {
+        "assign": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 215345
+        },
+        "binary": {
+          "wrong": 7,
+          "missed": 0,
+          "oracle": 73886
+        },
+        "block": {
+          "wrong": 0,
+          "missed": 15,
+          "oracle": 218123
+        },
+        "call": {
+          "wrong": 4,
+          "missed": 8,
+          "oracle": 1531720
+        },
+        "index": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 99829
+        },
+        "interpolation": {
+          "wrong": 0,
+          "missed": 1,
+          "oracle": 53418
+        },
+        "lambda": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 2691
+        },
+        "modifier": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 29990
+        },
+        "parenthesized": {
+          "wrong": 1,
+          "missed": 0,
+          "oracle": 11181
+        },
+        "range": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 2173
+        },
+        "ternary": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 5313
+        },
+        "unary": {
+          "wrong": 2,
+          "missed": 8,
+          "oracle": 11485
+        },
+        "yield": {
+          "wrong": 0,
+          "missed": 0,
+          "oracle": 1613
+        }
+      },
+      "error_file_list": [
+        "discourse:lib/json_api_kit/version_change/declaration.rb",
+        "discourse:spec/integration/json_api_kit/endpoint_spec.rb",
+        "discourse:spec/lib/json_api_kit/glossary_spec.rb"
+      ]
+    }
+  }
+}

@@ -70,5 +70,42 @@
         "skip_if": "negative:\\s*\\n\\s*phase:\\s*parse|flags:\\s*\\[[^\\]]*\\bmodule\\b"
       }
     ]
+  },
+  "ruby": {
+    "grammars": {
+      "upstream": {
+        "repo": "tree-sitter/tree-sitter-ruby",
+        "ref": "v0.23.1",
+        "sha": "71bd32fb7607035768799732addba884a37a6210"
+      },
+      "master": {
+        "repo": "tree-sitter/tree-sitter-ruby",
+        "ref": "master",
+        "sha": "ad907a69da0c8a4f7a943a7fe012712208da6dee"
+      }
+    },
+    "corpora": [
+      {
+        "name": "ruby-lib",
+        "repo": "ruby/ruby",
+        "ref": "v4.0.10",
+        "sha": "a704b7cd95a42cc0cf5f307137bf3aac0285b915",
+        "subdir": "lib"
+      },
+      {
+        "name": "rails",
+        "repo": "rails/rails",
+        "ref": "v8.1.4.1",
+        "sha": "3f290b759c8e2ffe7c257951b1255740751355e4",
+        "subdir": ""
+      },
+      {
+        "name": "discourse",
+        "repo": "discourse/discourse",
+        "ref": "main",
+        "sha": "235be18801d415ebf38e50cb13cbdc71eef2bd60",
+        "subdir": ""
+      }
+    ]
   }
 }
