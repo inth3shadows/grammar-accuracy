@@ -95,6 +95,8 @@ def oracle_nodes(source: bytes) -> set[tuple[str, int, int]] | None:
     except UnicodeDecodeError:
         return None
     reply = _oracle.ask(text)
+    if 'error' in reply:
+        raise SystemExit(f"JavaScript oracle failed: {reply['error']}")
     if 'nodes' not in reply:
         return None
     return {(c, s, e) for c, s, e in reply['nodes']}

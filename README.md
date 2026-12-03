@@ -52,8 +52,8 @@ Wrong trees in v0.25.0 that the run surfaced. Each was confirmed by parsing a mi
 | `a ^ b & c` | `(a ^ b) & c`; `&` should bind tighter | binary |
 | `x: list[int] \| str \| None` | `list[int] \| (str \| None)` | binary |
 | `f'{x:=10}'` | walrus `x := 10`; it is `x` with format spec `=10` | walrus |
-| `def f(x: a[b:c])` | ERROR: no slices in annotations | slice |
-| `(bar.\n    baz)` | ERROR: attribute access split over a line inside parentheses | member |
+| `def f(x: a[b:c])` | a `constrained_type`: the slice is missed. With more than one dimension, `def f(x: a[:, c:d])`, it is an ERROR | slice |
+| `def f[T: int = int](): pass` (a PEP 696 type-parameter default) | ERROR | (error file) |
 
 Not yet examined: the rest of the call and subscript misses, and the 4 error files
 (`results/*.json` lists them).

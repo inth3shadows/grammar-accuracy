@@ -26,6 +26,13 @@ for each corpus file:  oracle_nodes(bytes)  ─┐
 Design decisions:
 - **Compile committed `src/parser.c`, not `grammar.js`.** (`c++` when the scanner is an older `scanner.cc`.) It measures what a grammar actually ships
   and needs only `cc`, not the tree-sitter CLI or Node.
+- **Cache key = every compiled input.** A build is cached under a hash of `parser.c`, the scanner and
+  every file they `#include "..."`, transitively (tree-sitter-typescript's `common/scanner.h` sits
+  outside `src/`), so editing a header rebuilds instead of measuring a stale `.so`.
+- **Provenance in every result.** `--json` records, per build, the `.so`'s sha256 and, for a git
+  checkout, its `commit` and whether it was `dirty`; a prebuilt `.so` has `commit: null`.
+- **Oracle failures stop the run.** A helper answers `{"error"}` when it fails itself; the harness
+  exits rather than counting the file as rejected, which would silently shrink the file count.
 - **PyCapsule, not an int pointer.** py-tree-sitter 0.25 deprecates `Language(int)`.
 - **Sets, not multisets.** Two nodes of one category with the same span are counted once on both
   sides, as in the TypeScript harness.
@@ -45,6 +52,8 @@ Design decisions:
 | `src/grammar_accuracy/__main__.py` | `python -m grammar_accuracy` |
 | `pins.json` | Per language: pinned grammar commits (default builds) and corpus commits; a corpus's optional `skip_if` regex excludes files by content |
 | `tests/test_python.py`, `tests/test_javascript.py`, `tests/test_ruby.py` | Per-category agreement, convention skips, byte offsets, wrong-tree canary, score arithmetic |
+| `tests/test_run.py` | `run` end to end on a five-file corpus: scores, `skip_if`, rejections, error files, `--json` provenance; header-aware cache key; oracle failure stops the run |
+| `.github/workflows/test.yml` | CI: `uv sync`, both oracles' `npm ci`, pytest (pinned grammars, no corpora) |
 | `results/` | `--json` output of recorded runs |
 
 ## Configuration

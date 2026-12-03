@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- The JavaScript oracle's own failures stop the run (`{"error"}`) instead of counting the file as rejected.
+- A grammar build is cached under a hash of every file it includes, so an edited header (such as tree-sitter-typescript's `common/scanner.h`) rebuilds.
+- README: `def f(x: a[b:c])` misses the slice (a `constrained_type`); only `a[:, c:d]` is an ERROR. The `(bar.\n baz)` row did not reproduce and is replaced by a PEP 696 default (`def f[T: int = int]()`), which does.
+
+### Added
+- `--json` records each build's `.so` sha256 and, for a git checkout, its commit and whether it was dirty.
+- `tests/test_run.py`: `run` end to end; CI workflow `test.yml` runs pytest on pushes and PRs.
+
 ### Changed
 - tree-sitter (Python binding) 0.27.0 and pytest 9.2.0; every recorded Python, JavaScript and Ruby result reproduces unchanged.
 - `pins.json` is keyed by language.
