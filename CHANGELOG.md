@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Changed
+- tree-sitter (Python binding) 0.27.0 and pytest 9.2.0; every recorded Python, JavaScript and Ruby result reproduces unchanged.
 - `pins.json` is keyed by language.
 - pytest 9.0.3 (Dependabot: vulnerable tmpdir handling, dev only).
 
