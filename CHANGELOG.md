@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
 ### Fixed
 - The JavaScript oracle's own failures stop the run (`{"error"}`) instead of counting the file as rejected.
 - A grammar build is cached under a hash of every file it includes, so an edited header (such as tree-sitter-typescript's `common/scanner.h`) rebuilds.
@@ -29,3 +31,6 @@ All notable changes to this project are documented here. The format is based on
 - Python tree-accuracy harness: tree-sitter-python builds scored node by node against CPython `ast.parse`.
 - `grammar-accuracy fetch` / `run` CLI with `--build`, `--corpus`, `--json`, `--categories`, `--show`.
 - First measurement of tree-sitter-python v0.25.0 in `results/`.
+
+[Unreleased]: https://github.com/inth3shadows/grammar-accuracy/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/inth3shadows/grammar-accuracy/releases/tag/v0.1.0
