@@ -2,7 +2,8 @@
 // package-lock.json) over a .js file, as a long-lived helper.
 //
 // Protocol: one JSON object per line on stdin, {"src": "<file text>"}; one JSON object per line
-// on stdout, {"nodes": [[category, startByte, endByte], ...]} or {"rejected": "<reason>"}.
+// on stdout, {"nodes": [[category, startByte, endByte], ...]} or {"rejected": "<reason>"}, or
+// {"error": "<stack>"} when the oracle itself fails (the harness stops the run).
 // Offsets are UTF-8 byte offsets, to match tree-sitter.
 //
 // A file is rejected when tsc reports any syntactic diagnostic for it as a .js file. That
@@ -95,7 +96,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     try {
       reply = oracle(JSON.parse(line).src);
     } catch (e) {
-      reply = {rejected: `oracle error: ${e.message}`};
+      // an oracle failure must stop the run, never pass as a rejected file
+      reply = {error: e.stack || String(e)};
     }
     process.stdout.write(JSON.stringify(reply) + '\n');
   }

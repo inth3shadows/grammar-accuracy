@@ -1,0 +1,44 @@
+# Tests: the harness's own pytest suite. It fetches and compiles the pinned grammars (network,
+# cc) and runs the JavaScript and Ruby oracles (Node). The corpora are not fetched: full
+# measurement runs stay local (minutes and gigabytes of clones).
+
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.31"
+          enable-cache: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install
+        run: |
+          uv sync --locked
+          (cd oracles/javascript && npm ci --no-audit --no-fund)
+          (cd oracles/ruby && npm ci --no-audit --no-fund)
+
+      - name: pytest
+        run: uv run pytest -q

@@ -71,14 +71,39 @@ def _src_dir(path: Path) -> Path:
     raise SystemExit(f'{path}: no parser.c in it or in its src/{hint}')
 
 
+_QUOTED_INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
+
+
+def _inputs(src: Path, sources: list[Path]) -> list[Path]:
+    """The sources plus every file they #include "..." (transitively), resolved the way the
+    compiler does: next to the including file, then in src/ (the -I directory). A header outside
+    src/, such as tree-sitter-typescript's common/scanner.h, is part of the build."""
+    seen: dict[Path, None] = {}
+    todo = list(sources)
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen[f] = None
+        for m in _QUOTED_INCLUDE.finditer(f.read_bytes()):
+            name = m.group(1).decode()
+            for base in (f.parent, src):
+                cand = (base / name).resolve()
+                if cand.is_file():
+                    todo.append(cand)
+                    break
+    return sorted(seen, key=str)
+
+
 def compile_grammar(path: Path) -> Path:
     """Compile a grammar checkout's committed parser.c (+ scanner.c, or an older grammar's C++
-    scanner.cc) to a cached shared library."""
+    scanner.cc) to a cached shared library. The cache key covers the sources and every header
+    they include, so editing a header rebuilds."""
     src = _src_dir(path)
     sources = [src / 'parser.c'] + [p for p in (src / 'scanner.c', src / 'scanner.cc') if p.is_file()]
     h = hashlib.sha256()
-    for p in sources:
-        h.update(p.name.encode() + b'\0' + p.read_bytes())
+    for p in _inputs(src, [p.resolve() for p in sources]):
+        h.update(str(p.relative_to(src.resolve().parent, walk_up=True)).encode() + b'\0' + p.read_bytes() + b'\0')
     out = cache_root() / 'builds' / f'{h.hexdigest()[:16]}.so'
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -111,13 +136,37 @@ def load_language(so: Path, symbol: str) -> tree_sitter.Language:
     return tree_sitter.Language(_PyCapsule_New(fn(), b'tree_sitter.Language', None))
 
 
-def resolve_build(spec: str) -> tuple[str, Path]:
+@dataclass
+class Build:
+    name: str
+    so: Path
+    source: Path | None  # the grammar checkout it was compiled from; None for a given .so
+
+    def provenance(self) -> dict:
+        """What was measured: the .so's hash and, for a git checkout, its commit and whether
+        it had uncommitted changes."""
+        out = {'so_sha256': hashlib.sha256(self.so.read_bytes()).hexdigest(), 'commit': None, 'dirty': None}
+        if self.source is not None:
+            git = ['git', '-C', str(self.source)]
+            head = subprocess.run([*git, 'rev-parse', 'HEAD'], capture_output=True, text=True)
+            if head.returncode == 0:
+                # .fetched is this harness's own marker in a pinned checkout, not a change
+                status = subprocess.run([*git, 'status', '--porcelain', '--', '.', ':(top,exclude).fetched'],
+                                        capture_output=True, text=True, check=True)
+                out['commit'] = head.stdout.strip()
+                out['dirty'] = bool(status.stdout.strip())
+        return out
+
+
+def resolve_build(spec: str) -> Build:
     """NAME=PATH, where PATH is a grammar checkout (or its src/) or a compiled .so."""
     name, sep, path = spec.partition('=')
     if not sep or not name or not path:
         raise SystemExit('--build takes NAME=PATH')
     p = Path(path).expanduser()
-    return name, p if p.suffix == '.so' else compile_grammar(p)
+    if p.suffix == '.so':
+        return Build(name, p, None)
+    return Build(name, compile_grammar(p), p)
 
 
 # --- scoring ----------------------------------------------------------------------------------
@@ -173,10 +222,8 @@ def run(args: argparse.Namespace) -> int:
     lang = LANGS[args.lang]
     pins = load_pins(args.lang)
     specs = args.build or [f'{n}={grammar_dir(n, g)}' for n, g in pins['grammars'].items()]
-    builds = []
-    for spec in specs:
-        name, so = resolve_build(spec)
-        builds.append((name, tree_sitter.Parser(load_language(so, lang.SYMBOL))))
+    resolved = [resolve_build(spec) for spec in specs]
+    builds = [(b.name, tree_sitter.Parser(load_language(b.so, lang.SYMBOL))) for b in resolved]
     corpora = [c for c in pins['corpora'] if not args.corpus or c['name'] in args.corpus]
     if args.corpus and len(corpora) != len(set(args.corpus)):
         raise SystemExit(f'unknown corpus in {args.corpus}')
@@ -239,8 +286,9 @@ def run(args: argparse.Namespace) -> int:
             'oracle': lang.oracle_name(),
             'files': files, 'rejected': rejected, 'skipped': skipped,
             'corpora': {c['name']: c['sha'] for c in corpora},
-            'builds': {n: {**scores[n].totals(), 'categories': scores[n].by_category(),
-                           'error_file_list': scores[n].error_files} for n, _ in builds},
+            'builds': {b.name: {**b.provenance(), **scores[b.name].totals(),
+                                'categories': scores[b.name].by_category(),
+                                'error_file_list': scores[b.name].error_files} for b in resolved},
         }
         Path(args.json).write_text(json.dumps(out, indent=2) + '\n')
     return 0
