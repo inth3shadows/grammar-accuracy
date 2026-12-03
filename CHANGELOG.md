@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- README: the JavaScript `await using` row needs a for-statement head (`for (await using x = r; ;)`); as a statement it parses right.
+
 ## [0.1.0] - 2026-12-03
 
 ### Fixed

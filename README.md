@@ -190,7 +190,7 @@ test262's spec corners and new syntax. Each class below was confirmed by parsing
 | `import.source(x)` (source-phase imports) | ERROR, then a call of `source` | ~115 |
 | `async function* g() { await (x).next() }` | a call of a function named `await`: the async generator's `await` is missed | ~40 |
 | `@C.#x class D {}` (decorator with a private name) | the member expression is missed | ~16 |
-| `await using x = r` | an assignment, not a declaration | ~8 |
+| `for (await using x = r; ;)` (an `await using` declaration in a for-statement head) | an assignment, not a declaration (as a statement, `await using x = r` parses right) | ~8 |
 | `{a: 1}[0]` at statement start (a block, then an array) | a subscript of an object literal | few |
 
 "Nodes" counts wrong + missed nodes in the run, from the `--show` output, rounded.
